@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     knowledge_base_path: str = Field(default="knowledge", alias="KNOWLEDGE_BASE_PATH")
     allowed_hosts: List[str] = Field(default_factory=lambda: ["*"], alias="ALLOWED_HOSTS")
 
+    uvicorn_host: str = Field(default="0.0.0.0", alias="UVICORN_HOST")
+    uvicorn_port: int = Field(default=8000, alias="UVICORN_PORT")
+
 
 @lru_cache
 def get_settings() -> Settings:
