@@ -5,23 +5,20 @@ from __future__ import annotations
 from collections.abc import AsyncGenerator
 
 import redis.asyncio as redis
+from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.cache.redis_client import get_redis_client
-from backend.db.database import AsyncSessionLocal
 
-
-async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
+async def get_db_session(request: Request) -> AsyncGenerator[AsyncSession, None]:
     """Provide a SQLAlchemy session to request handlers."""
-
-    async with AsyncSessionLocal() as session:
+    db_sessionmaker = request.app.state.db_sessionmaker
+    async with db_sessionmaker() as session:
         yield session
 
 
-async def get_redis() -> AsyncGenerator[redis.Redis, None]:
+async def get_redis(request: Request) -> AsyncGenerator[redis.Redis, None]:
     """Provide a shared Redis client instance."""
-
-    yield get_redis_client()
+    yield request.app.state.redis
 
 
 __all__ = ["get_db_session", "get_redis"]
